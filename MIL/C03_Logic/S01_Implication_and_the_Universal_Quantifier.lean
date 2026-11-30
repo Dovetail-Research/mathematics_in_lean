@@ -72,7 +72,12 @@ example (nnf : FnLb f 0) (nng : FnLb g 0) : FnLb (fun x ↦ f x * g x) 0 :=
 
 example (hfa : FnUb f a) (hgb : FnUb g b) (nng : FnLb g 0) (nna : 0 ≤ a) :
     FnUb (fun x ↦ f x * g x) (a * b) :=
-  sorry
+  intro x
+  dsimp
+  have h1 : f x ≤ a := by apply hfa
+  have h2 : 0 ≤ g x := by apply nng
+  have h3 : g x ≤ b := by apply hgb
+  apply mul_le_mul h1 h3 h2 nna
 
 end
 
