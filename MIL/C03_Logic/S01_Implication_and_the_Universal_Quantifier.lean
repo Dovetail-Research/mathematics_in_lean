@@ -71,8 +71,20 @@ example (nnf : FnLb f 0) (nng : FnLb g 0) : FnLb (fun x ↦ f x * g x) 0 :=
   sorry
 
 example (hfa : FnUb f a) (hgb : FnUb g b) (nng : FnLb g 0) (nna : 0 ≤ a) :
-    FnUb (fun x ↦ f x * g x) (a * b) :=
-  sorry
+    FnUb (fun x ↦ f x * g x) (a * b) := by
+    intro x
+    dsimp
+    calc
+    f x * g x ≤ a * g x := by
+      apply mul_le_mul_of_nonneg_right
+      . apply hfa
+      . apply nng
+    _ ≤ a*b := by
+      apply mul_le_mul
+      . apply le_refl
+      . apply hgb
+      . apply nng
+      . apply nna
 
 end
 
