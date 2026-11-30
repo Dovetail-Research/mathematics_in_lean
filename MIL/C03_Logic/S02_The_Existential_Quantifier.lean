@@ -17,11 +17,11 @@ example : ∃ x : ℝ, 2 < x ∧ x < 3 := by
 
 example : ∃ x : ℝ, 2 < x ∧ x < 3 := by
   have h : 2 < (5 : ℝ) / 2 ∧ (5 : ℝ) / 2 < 3 := by norm_num
-  use 5 / 2
+  use 5 / 2 --Automatically uses the assumption h
 
 example : ∃ x : ℝ, 2 < x ∧ x < 3 :=
   have h : 2 < (5 : ℝ) / 2 ∧ (5 : ℝ) / 2 < 3 := by norm_num
-  ⟨5 / 2, h⟩
+  ⟨5 / 2, h⟩ --brackets tell Lean to use interior stuff to construct solution to goal
 
 example : ∃ x : ℝ, 2 < x ∧ x < 3 :=
   ⟨5 / 2, by norm_num⟩
@@ -52,11 +52,19 @@ example (ubf : FnHasUb f) (ubg : FnHasUb g) : FnHasUb fun x ↦ f x + g x := by
   use a + b
   apply fnUb_add ubfa ubgb
 
-example (lbf : FnHasLb f) (lbg : FnHasLb g) : FnHasLb fun x ↦ f x + g x := by
-  sorry
+example (lbf : FnHasLb f) (lbg : FnHasLb g) : FnHasLb fun x ↦ f x + g x := by --E1
+  rcases lbf with ⟨a, lbfa⟩
+  rcases lbg with ⟨b, lbgb⟩
+  use a + b
+  intro x; dsimp
+  apply add_le_add (lbfa x) (lbgb x) --!!!W1 the inputs are hypotheses of form a ≤ b since this is what's needed for add_le_add
 
-example {c : ℝ} (ubf : FnHasUb f) (h : c ≥ 0) : FnHasUb fun x ↦ c * f x := by
-  sorry
+example {c : ℝ} (ubf : FnHasUb f) (h : c ≥ 0) : FnHasUb fun x ↦ c * f x := by --E2
+  rcases ubf with ⟨a, ubfa⟩
+  use c * a
+  intro x; dsimp
+  -- apply?
+  apply mul_le_mul_of_nonneg_left (ubfa x) h
 
 example : FnHasUb f → FnHasUb g → FnHasUb fun x ↦ f x + g x := by
   rintro ⟨a, ubfa⟩ ⟨b, ubgb⟩
@@ -124,13 +132,17 @@ section
 variable {a b c : ℕ}
 
 example (divab : a ∣ b) (divbc : b ∣ c) : a ∣ c := by
-  rcases divab with ⟨d, beq⟩
-  rcases divbc with ⟨e, ceq⟩
-  rw [ceq, beq]
+  -- rcases divab with ⟨d, beq⟩
+  -- rcases divbc with ⟨e, ceq⟩
+  -- rw [ceq, beq]
+  rcases divab with ⟨d, beq, rfl⟩
+  rcases divbc with ⟨e, ceq, rfl⟩
   use d * e; ring
 
-example (divab : a ∣ b) (divac : a ∣ c) : a ∣ b + c := by
-  sorry
+example (divab : a ∣ b) (divac : a ∣ c) : a ∣ b + c := by --E3
+  rcases divab with ⟨d, beq, rfl⟩
+  rcases divac with ⟨e, ceq, rfl⟩
+  use d + e; ring
 
 end
 
@@ -143,8 +155,11 @@ example {c : ℝ} : Surjective fun x ↦ x + c := by
   use y - c
   dsimp; ring
 
-example {c : ℝ} (h : c ≠ 0) : Surjective fun x ↦ c * x := by
-  sorry
+example {c : ℝ} (h : c ≠ 0) : Surjective fun x ↦ c * x := by --E4
+  intro y
+  use y / c
+  dsimp
+  field_simp
 
 example (x y : ℝ) (h : x - y ≠ 0) : (x ^ 2 - y ^ 2) / (x - y) = x + y := by
   field_simp [h]
@@ -163,7 +178,11 @@ open Function
 variable {α : Type*} {β : Type*} {γ : Type*}
 variable {g : β → γ} {f : α → β}
 
-example (surjg : Surjective g) (surjf : Surjective f) : Surjective fun x ↦ g (f x) := by
-  sorry
+example (surjg : Surjective g) (surjf : Surjective f) : Surjective fun x ↦ g (f x) := by --E5
+  intro y
+  rcases surjg y with ⟨w, gweqy⟩
+  rcases surjf w with ⟨z, fzeqw⟩
+  use z; dsimp
+  rw [fzeqw]; rw [gweqy]
 
 end

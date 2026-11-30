@@ -5,6 +5,7 @@ public import Mathlib.Data.Nat.Prime.Basic
 
 namespace C03S04
 
+--#1
 example {m n : ℕ} (h : m ∣ n ∧ m ≠ n) : m ∣ n ∧ ¬n ∣ m := by
   rcases h with ⟨h0, h1⟩
   constructor
@@ -13,6 +14,7 @@ example {m n : ℕ} (h : m ∣ n ∧ m ≠ n) : m ∣ n ∧ ¬n ∣ m := by
   apply h1
   apply Nat.dvd_antisymm h0 h2
 
+--#2
 example {x y : ℝ} : x ≤ y ∧ ¬y ≤ x ↔ x ≤ y ∧ x ≠ y := by
   constructor
   · rintro ⟨h0, h1⟩
@@ -28,10 +30,11 @@ example {x y : ℝ} : x ≤ y ∧ ¬y ≤ x ↔ x ≤ y ∧ x ≠ y := by
   apply h1
   apply le_antisymm h0 h2
 
+--#3
 theorem aux {x y : ℝ} (h : x ^ 2 + y ^ 2 = 0) : x = 0 :=
   have h' : x ^ 2 = 0 := by linarith [pow_two_nonneg x, pow_two_nonneg y]
   eq_zero_of_pow_eq_zero h'
-
+--#4
 example (x y : ℝ) : x ^ 2 + y ^ 2 = 0 ↔ x = 0 ∧ y = 0 := by
   constructor
   · intro h
@@ -39,7 +42,7 @@ example (x y : ℝ) : x ^ 2 + y ^ 2 = 0 ↔ x = 0 ∧ y = 0 := by
     · exact aux h
     rw [add_comm] at h
     exact aux h
-  rintro ⟨rfl, rfl⟩
+  rintro ⟨rfl, rfl⟩ --!!!W This is a big shortening technique, but it also seems really specific
   norm_num
 
 theorem not_monotone_iff {f : ℝ → ℝ} : ¬Monotone f ↔ ∃ x y, x ≤ y ∧ f x > f y := by
@@ -47,6 +50,7 @@ theorem not_monotone_iff {f : ℝ → ℝ} : ¬Monotone f ↔ ∃ x y, x ≤ y �
   push Not
   rfl
 
+--#5
 example : ¬Monotone fun x : ℝ ↦ -x := by
   rw [not_monotone_iff]
   use 0, 1
@@ -56,6 +60,7 @@ section
 variable {α : Type*} [PartialOrder α]
 variable (a b : α)
 
+--#6
 example : a < b ↔ a ≤ b ∧ a ≠ b := by
   rw [lt_iff_le_not_ge]
   constructor
@@ -78,11 +83,13 @@ section
 variable {α : Type*} [Preorder α]
 variable (a b c : α)
 
+--#7
 example : ¬a < a := by
   rw [lt_iff_le_not_ge]
   rintro ⟨h0, h1⟩
   exact h1 h0
 
+--#8
 example : a < b → b < c → a < c := by
   simp only [lt_iff_le_not_ge]
   rintro ⟨h0, h1⟩ ⟨h2, h3⟩
