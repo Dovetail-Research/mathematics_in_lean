@@ -10,18 +10,21 @@ variable {x y : ℝ}
 
 namespace MyAbs
 
+--#1
 theorem le_abs_self (x : ℝ) : x ≤ |x| := by
   rcases le_or_gt 0 x with h | h
   · rw [abs_of_nonneg h]
   · rw [abs_of_neg h]
     linarith
 
+--#2
 theorem neg_le_abs (x : ℝ) : -x ≤ |x| := by
   rcases le_or_gt 0 x with h | h
   · rw [abs_of_nonneg h]
     linarith
   · rw [abs_of_neg h]
 
+--#3
 theorem abs_add_le (x y : ℝ) : |x + y| ≤ |x| + |y| := by
   rcases le_or_gt 0 (x + y) with h | h
   · rw [abs_of_nonneg h]
@@ -29,6 +32,7 @@ theorem abs_add_le (x y : ℝ) : |x + y| ≤ |x| + |y| := by
   · rw [abs_of_neg h]
     linarith [neg_le_abs x, neg_le_abs y]
 
+--#4
 theorem lt_abs : x < |y| ↔ x < y ∨ x < -y := by
   rcases le_or_gt 0 y with h | h
   · rw [abs_of_nonneg h]
@@ -50,6 +54,7 @@ theorem lt_abs : x < |y| ↔ x < y ∨ x < -y := by
     · linarith
     · exact h'
 
+--#5
 theorem abs_lt : |x| < y ↔ -y < x ∧ x < y := by
   rcases le_or_gt 0 x with h | h
   · rw [abs_of_nonneg h]
@@ -74,9 +79,11 @@ end MyAbs
 
 end
 
+--#6
 example {z : ℝ} (h : ∃ x y, z = x ^ 2 + y ^ 2 ∨ z = x ^ 2 + y ^ 2 + 1) : z ≥ 0 := by
   rcases h with ⟨x, y, rfl | rfl⟩ <;> linarith [sq_nonneg x, sq_nonneg y]
 
+--#7
 example {x : ℝ} (h : x ^ 2 = 1) : x = 1 ∨ x = -1 := by
   have h' : x ^ 2 - 1 = 0 := by rw [h, sub_self]
   have h'' : (x + 1) * (x - 1) = 0 := by
@@ -88,6 +95,7 @@ example {x : ℝ} (h : x ^ 2 = 1) : x = 1 ∨ x = -1 := by
   · left
     exact eq_of_sub_eq_zero h1
 
+--#8
 example {x y : ℝ} (h : x ^ 2 = y ^ 2) : x = y ∨ x = -y := by
   have h' : x ^ 2 - y ^ 2 = 0 := by rw [h, sub_self]
   have h'' : (x + y) * (x - y) = 0 := by
@@ -103,6 +111,7 @@ section
 variable {R : Type*} [CommRing R] [IsDomain R]
 variable (x y : R)
 
+--#9
 example (h : x ^ 2 = 1) : x = 1 ∨ x = -1 := by
   have h' : x ^ 2 - 1 = 0 := by rw [h, sub_self]
   have h'' : (x + 1) * (x - 1) = 0 := by
@@ -114,6 +123,7 @@ example (h : x ^ 2 = 1) : x = 1 ∨ x = -1 := by
   · left
     exact eq_of_sub_eq_zero h1
 
+--#10
 example (h : x ^ 2 = y ^ 2) : x = y ∨ x = -y := by
   have h' : x ^ 2 - y ^ 2 = 0 := by rw [h, sub_self]
   have h'' : (x + y) * (x - y) = 0 := by
@@ -127,6 +137,7 @@ example (h : x ^ 2 = y ^ 2) : x = y ∨ x = -y := by
 
 end
 
+--#11
 example (P Q : Prop) : P → Q ↔ ¬P ∨ Q := by
   constructor
   · intro h
