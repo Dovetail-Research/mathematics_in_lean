@@ -38,7 +38,7 @@ example : ¬FnHasUb fun x ↦ x := by
 example (h : Monotone f) (h' : f a < f b) : a < b := by
   apply lt_of_not_ge
   intro h''
-  apply absurd h' --!!!W The fuck is this!?
+  apply absurd h' --!!!W The heck is this!?
   apply not_lt_of_ge (h h'')
 
 --#4

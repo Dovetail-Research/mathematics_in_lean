@@ -12,11 +12,11 @@ example : (fun x y : ℝ ↦ (x + y) ^ 2) = fun x y : ℝ ↦ x ^ 2 + 2 * x * y 
   ring
 
 example (a b : ℝ) : |a| = |a - b + b| := by
-  congr
+  congr --!!!W What if we needed to show -left = +right? Would congr know not to remove abs in that case? If it knows what we need, why doesn't congr just finish the proof on its own?
   ring
 
 example {a : ℝ} (h : 1 < a) : a < a * a := by
-  convert! (mul_lt_mul_iff_left₀ _).2 h
+  convert! (mul_lt_mul_iff_left₀ _).2 h --!!!W This seems terrible for readability
   · rw [one_mul]
   exact lt_trans zero_lt_one h
 
@@ -27,6 +27,8 @@ theorem convergesTo_const (a : ℝ) : ConvergesTo (fun _x : ℕ ↦ a) a := by
   rw [sub_self, abs_zero]
   apply εpos
 
+--#1
+#check abs_add_le
 theorem convergesTo_add {s t : ℕ → ℝ} {a b : ℝ}
       (cs : ConvergesTo s a) (ct : ConvergesTo t b) :
     ConvergesTo (fun n ↦ s n + t n) (a + b) := by
@@ -36,25 +38,48 @@ theorem convergesTo_add {s t : ℕ → ℝ} {a b : ℝ}
   rcases cs (ε / 2) ε2pos with ⟨Ns, hs⟩
   rcases ct (ε / 2) ε2pos with ⟨Nt, ht⟩
   use max Ns Nt
-  sorry
+  intro n nBig
+  have h : |s n - a + (t n - b)| = |s n + t n - (a + b)| := by
+    apply congrArg abs --!!!W Gemini told me this. I guess this is effectively the proof a = b → |a| = |b|
+    ring
+  rw [← h]
+  have ngeNs : n ≥ Ns := le_of_max_le_left nBig
+  have ngeNt : n ≥ Nt := le_of_max_le_right nBig
 
+  have sClose : |s n - a| < ε / 2 := hs n ngeNs
+  have tClose : |t n - b| < ε / 2 := ht n ngeNt
+  have sumClose : |s n - a| + |t n - b| < ε :=by linarith
+  apply lt_of_le_of_lt _ sumClose --!!!W First time using underscore effectively
+  apply abs_add_le
+
+--#2
+#check lt_div_iff₀
 theorem convergesTo_mul_const {s : ℕ → ℝ} {a : ℝ} (c : ℝ) (cs : ConvergesTo s a) :
     ConvergesTo (fun n ↦ c * s n) (c * a) := by
-  by_cases h : c = 0
-  · convert convergesTo_const 0
+  by_cases h : c = 0 --2
+  · convert convergesTo_const 0 --2
     · rw [h]
       ring
-    rw [h]
-    ring
-  have acpos : 0 < |c| := abs_pos.mpr h
-  sorry
+    · rw [h]
+      ring
+  · have acpos : 0 < |c| := abs_pos.mpr h
+    intro ε hε; dsimp
+    have εOverAbscPos : ε / |c| > 0 :=sorry
+    rcases cs (ε / |c|) εOverAbscPos with ⟨N, hN⟩
+    use N; intro n hn
+    have h' : |c * s n - c * a| = |c| * |s n - a| := by rw [← abs_mul, mul_sub]
+    rw [h']
+    apply lt_of_mul_lt_mul_right abs_pos
 
+
+--#3
 theorem exists_abs_le_of_convergesTo {s : ℕ → ℝ} {a : ℝ} (cs : ConvergesTo s a) :
     ∃ N b, ∀ n, N ≤ n → |s n| < b := by
   rcases cs 1 zero_lt_one with ⟨N, h⟩
   use N, |a| + 1
   sorry
 
+--#4
 theorem aux {s t : ℕ → ℝ} {a : ℝ} (cs : ConvergesTo s a) (ct : ConvergesTo t 0) :
     ConvergesTo (fun n ↦ s n * t n) 0 := by
   intro ε εpos
@@ -77,6 +102,7 @@ theorem convergesTo_mul {s t : ℕ → ℝ} {a b : ℝ}
   · ext; ring
   ring
 
+--#5
 theorem convergesTo_unique {s : ℕ → ℝ} {a b : ℝ}
       (sa : ConvergesTo s a) (sb : ConvergesTo s b) :
     a = b := by
@@ -101,4 +127,3 @@ def ConvergesTo' (s : α → ℝ) (a : ℝ) :=
   ∀ ε > 0, ∃ N, ∀ n ≥ N, |s n - a| < ε
 
 end
-

@@ -14,6 +14,7 @@ theorem convergesTo_const (a : ℝ) : ConvergesTo (fun _x : ℕ ↦ a) a := by
   rw [sub_self, abs_zero]
   apply εpos
 
+--#1
 theorem convergesTo_add {s t : ℕ → ℝ} {a b : ℝ}
       (cs : ConvergesTo s a) (ct : ConvergesTo t b) :
     ConvergesTo (fun n ↦ s n + t n) (a + b) := by
@@ -34,6 +35,7 @@ theorem convergesTo_add {s t : ℕ → ℝ} {a b : ℝ}
     _ < ε / 2 + ε / 2 := (add_lt_add (hs n ngeNs) (ht n ngeNt))
     _ = ε := by norm_num
 
+--#2
 theorem convergesTo_mul_const {s : ℕ → ℝ} {a : ℝ} (c : ℝ) (cs : ConvergesTo s a) :
     ConvergesTo (fun n ↦ c * s n) (c * a) := by
   by_cases h : c = 0
@@ -54,6 +56,7 @@ theorem convergesTo_mul_const {s : ℕ → ℝ} {a : ℝ} (c : ℝ) (cs : Conver
     _ < |c| * (ε / |c|) := (mul_lt_mul_of_pos_left (hs n ngt) acpos)
     _ = ε := mul_div_cancel₀ _ (ne_of_lt acpos).symm
 
+--#3
 theorem exists_abs_le_of_convergesTo {s : ℕ → ℝ} {a : ℝ} (cs : ConvergesTo s a) :
     ∃ N b, ∀ n, N ≤ n → |s n| < b := by
   rcases cs 1 zero_lt_one with ⟨N, h⟩
@@ -66,6 +69,7 @@ theorem exists_abs_le_of_convergesTo {s : ℕ → ℝ} {a : ℝ} (cs : Converges
     _ ≤ |s n - a| + |a| := (abs_add_le _ _)
     _ < |a| + 1 := by linarith [h n ngt]
 
+--#4
 theorem aux {s t : ℕ → ℝ} {a : ℝ} (cs : ConvergesTo s a) (ct : ConvergesTo t 0) :
     ConvergesTo (fun n ↦ s n * t n) 0 := by
   intro ε εpos
@@ -95,6 +99,7 @@ theorem convergesTo_mul {s t : ℕ → ℝ} {a b : ℝ}
   · ext; ring
   ring
 
+--#5
 theorem convergesTo_unique {s : ℕ → ℝ} {a b : ℝ}
       (sa : ConvergesTo s a) (sb : ConvergesTo s b) :
     a = b := by
@@ -129,4 +134,3 @@ theorem convergesTo_unique {s : ℕ → ℝ} {a b : ℝ}
     _ = |a - b| := by norm_num [ε]
 
   exact lt_irrefl _ this
-
