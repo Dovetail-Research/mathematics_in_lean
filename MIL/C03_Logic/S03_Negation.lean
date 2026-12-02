@@ -33,11 +33,19 @@ example (h : ∀ a, ∃ x, f x > a) : ¬FnHasUb f := by
   have : f x ≤ a := fnuba x
   linarith
 
-example (h : ∀ a, ∃ x, f x < a) : ¬FnHasLb f :=
-  sorry
+example (h : ∀ a, ∃ x, f x < a) : ¬FnHasLb f := by
+  intro fnlb
+  rcases fnlb with ⟨b, fnlbb⟩
+  rcases h b with ⟨x, hx⟩
+  have : b ≤ f x := fnlbb x
+  linarith
 
-example : ¬FnHasUb fun x ↦ x :=
-  sorry
+example : ¬FnHasUb fun x ↦ x := by
+  intro fnub
+  rcases fnub with ⟨b, fnlbb⟩
+  have b1leb := fnlbb (b + 1)
+  simp at b1leb
+  linarith
 
 #check (not_le_of_gt : a > b → ¬a ≤ b)
 #check (not_lt_of_ge : a ≥ b → ¬a < b)
@@ -45,37 +53,59 @@ example : ¬FnHasUb fun x ↦ x :=
 #check (le_of_not_gt : ¬a > b → a ≤ b)
 
 example (h : Monotone f) (h' : f a < f b) : a < b := by
-  sorry
+  have hnfagefb : ¬ f a ≥ f b := not_le_of_gt h'
+  have hnageb : ¬ a ≥ b := fun ha => hnfagefb (h ha)
+  exact lt_of_not_ge hnageb
+
 
 example (h : a ≤ b) (h' : f b < f a) : ¬Monotone f := by
-  sorry
+  intro hm
+  have hfalefb : f a ≤ f b := hm h
+  exact not_lt_of_ge hfalefb h'
+
 
 example : ¬∀ {f : ℝ → ℝ}, Monotone f → ∀ {a b}, f a ≤ f b → a ≤ b := by
   intro h
   let f := fun x : ℝ ↦ (0 : ℝ)
-  have monof : Monotone f := by sorry
+  have monof : Monotone f := by
+    intro a b haleb
+    simp [f]
   have h' : f 1 ≤ f 0 := le_refl _
-  sorry
+  have : (1 : ℝ) ≤ 0 := h monof h'
+  linarith
+
 
 example (x : ℝ) (h : ∀ ε > 0, x < ε) : x ≤ 0 := by
-  sorry
-
+  apply le_of_not_gt
+  intro h0ltx
+  have : x < x := h x h0ltx
+  linarith
 end
 
 section
 variable {α : Type*} (P : α → Prop) (Q : Prop)
 
 example (h : ¬∃ x, P x) : ∀ x, ¬P x := by
-  sorry
+  intro x px
+  exact h ⟨x, px⟩
 
 example (h : ∀ x, ¬P x) : ¬∃ x, P x := by
-  sorry
+  intro he
+  rcases he with ⟨x, px⟩
+  exact h x px
 
 example (h : ¬∀ x, P x) : ∃ x, ¬P x := by
-  sorry
+  by_contra hne
+  have : ∀ (x : α), P x := by
+    intro x
+    by_contra hpx
+    exact hne ⟨x, hpx⟩
+  exact h this
 
 example (h : ∃ x, ¬P x) : ¬∀ x, P x := by
-  sorry
+  intro hf
+  rcases h with ⟨x, npx⟩
+  exact npx (hf x)
 
 example (h : ¬∀ x, P x) : ∃ x, ¬P x := by
   by_contra h'
@@ -86,10 +116,13 @@ example (h : ¬∀ x, P x) : ∃ x, ¬P x := by
   exact h' ⟨x, h''⟩
 
 example (h : ¬¬Q) : Q := by
-  sorry
+  by_contra hnq
+  exact h hnq
 
 example (h : Q) : ¬¬Q := by
-  sorry
+  -- exact not_not.mpr h
+  intro hq
+  exact hq h
 
 end
 
@@ -97,7 +130,14 @@ section
 variable (f : ℝ → ℝ)
 
 example (h : ¬FnHasUb f) : ∀ a, ∃ x, f x > a := by
-  sorry
+  intro a
+  by_contra hne
+  have : ∀ x, f x ≤ a := by
+    intro x
+    by_contra hnfxlea
+    exact hne ⟨x, lt_of_not_ge hnfxlea⟩
+  have hub : FnHasUb f := ⟨a, this⟩
+  exact h hub
 
 example (h : ¬∀ a, ∃ x, f x > a) : FnHasUb f := by
   push Not at h
@@ -109,7 +149,9 @@ example (h : ¬FnHasUb f) : ∀ a, ∃ x, f x > a := by
   exact h
 
 example (h : ¬Monotone f) : ∃ x y, x ≤ y ∧ f y < f x := by
-  sorry
+  rw [Monotone] at h
+  push Not at h
+  exact h
 
 example (h : ¬FnHasUb f) : ∀ a, ∃ x, f x > a := by
   contrapose! h
@@ -137,4 +179,3 @@ example (h : 0 < 0) : a > 37 := by
   contradiction
 
 end
-
