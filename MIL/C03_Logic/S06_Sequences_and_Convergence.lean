@@ -36,7 +36,19 @@ theorem convergesTo_add {s t : ℕ → ℝ} {a b : ℝ}
   rcases cs (ε / 2) ε2pos with ⟨Ns, hs⟩
   rcases ct (ε / 2) ε2pos with ⟨Nt, ht⟩
   use max Ns Nt
-  sorry
+  intro n ngemax
+  have hngeNs : n ≥ Ns := le_of_max_le_left ngemax
+  have hngeNt : n ≥ Nt := le_of_max_le_right ngemax
+  have hsnleε2 := hs n hngeNs
+  have htnleε2 := ht n hngeNt
+  have hε : |s n - a| + |t n - b| < ε := by
+    linarith
+  have h := lt_of_le_of_lt (abs_add_le (s n - a) (t n - b)) hε
+  have heq : s n + t n - (a + b) = (s n - a) + (t n - b) := by ring
+  rw [←heq] at h
+  exact h
+
+
 
 theorem convergesTo_mul_const {s : ℕ → ℝ} {a : ℝ} (c : ℝ) (cs : ConvergesTo s a) :
     ConvergesTo (fun n ↦ c * s n) (c * a) := by
@@ -47,13 +59,33 @@ theorem convergesTo_mul_const {s : ℕ → ℝ} {a : ℝ} (c : ℝ) (cs : Conver
     rw [h]
     ring
   have acpos : 0 < |c| := abs_pos.mpr h
-  sorry
+  intro ε εpos
+  dsimp
+  have εc : 0 < ε / |c| := by
+    exact div_pos εpos acpos
+  rcases cs (ε / |c|) εc with ⟨Ns, hs⟩
+  use Ns
+  intro n ngeNs
+  have hsn : |s n - a| < ε / |c| := hs n ngeNs
+  calc |c * s n - c * a| = |c| * |s n - a| := by rw [← mul_sub, abs_mul]
+  _ < |c| * (ε / |c|) := mul_lt_mul_of_pos_left hsn acpos
+  _ = ε := mul_div_cancel₀ ε acpos.ne'
+
 
 theorem exists_abs_le_of_convergesTo {s : ℕ → ℝ} {a : ℝ} (cs : ConvergesTo s a) :
     ∃ N b, ∀ n, N ≤ n → |s n| < b := by
   rcases cs 1 zero_lt_one with ⟨N, h⟩
   use N, |a| + 1
-  sorry
+  intro n ngeN
+  have hsn := h n ngeN
+  calc
+    |s n| = |s n - a + a| := by
+      congr
+      ring
+    _ ≤ |s n - a| + |a| := abs_add_le (s n - a) a
+    _ < |a| + 1 := by
+      linarith
+
 
 theorem aux {s t : ℕ → ℝ} {a : ℝ} (cs : ConvergesTo s a) (ct : ConvergesTo t 0) :
     ConvergesTo (fun n ↦ s n * t n) 0 := by
@@ -63,7 +95,16 @@ theorem aux {s t : ℕ → ℝ} {a : ℝ} (cs : ConvergesTo s a) (ct : Converges
   have Bpos : 0 < B := lt_of_le_of_lt (abs_nonneg _) (h₀ N₀ (le_refl _))
   have pos₀ : ε / B > 0 := div_pos εpos Bpos
   rcases ct _ pos₀ with ⟨N₁, h₁⟩
-  sorry
+  use max N₀ N₁
+  intro n ngeN
+  have hngeN₀ : n ≥ N₀ := le_trans (le_max_left _ _) ngeN
+  have hngeN₁ : n ≥ N₁ := le_trans (le_max_right _ _) ngeN
+  have h₀n := h₀ n hngeN₀
+  have h₁n := h₁ n hngeN₁
+  calc |s n * t n - 0| = |s n * (t n - 0)| := by ring_nf
+  _ = |s n| * |t n - 0| := abs_mul _ _
+  _ < B * (ε / B) := mul_lt_mul' (le_of_lt h₀n) h₁n (abs_nonneg _) Bpos
+  _ = ε := mul_div_cancel₀ ε Bpos.ne'
 
 theorem convergesTo_mul {s t : ℕ → ℝ} {a b : ℝ}
       (cs : ConvergesTo s a) (ct : ConvergesTo t b) :
@@ -81,7 +122,11 @@ theorem convergesTo_unique {s : ℕ → ℝ} {a b : ℝ}
       (sa : ConvergesTo s a) (sb : ConvergesTo s b) :
     a = b := by
   by_contra abne
-  have : |a - b| > 0 := by sorry
+  have : |a - b| > 0 := by
+    by_contra h
+    simp at h
+    have : a = b := by linarith
+    contradiction
   let ε := |a - b| / 2
   have εpos : ε > 0 := by
     change |a - b| / 2 > 0
@@ -89,9 +134,15 @@ theorem convergesTo_unique {s : ℕ → ℝ} {a b : ℝ}
   rcases sa ε εpos with ⟨Na, hNa⟩
   rcases sb ε εpos with ⟨Nb, hNb⟩
   let N := max Na Nb
-  have absa : |s N - a| < ε := by sorry
-  have absb : |s N - b| < ε := by sorry
-  have : |a - b| < |a - b| := by sorry
+  have absa : |s N - a| < ε := hNa N (le_max_left Na Nb)
+  have absb : |s N - b| < ε := hNb N (le_max_right Na Nb)
+  have : |a - b| < |a - b| := by
+    calc
+      |a - b| = |-(s N - a) + (s N - b)| := by ring_nf
+      _ ≤ |-(s N - a)| + |s N - b| := abs_add_le _ _
+      _ = |s N - a| + |s N - b| := by rw [abs_neg]
+      _ < ε + ε := by linarith
+      _ = |a - b| := by simp [ε]
   exact lt_irrefl _ this
 
 section
@@ -101,4 +152,3 @@ def ConvergesTo' (s : α → ℝ) (a : ℝ) :=
   ∀ ε > 0, ∃ N, ∀ n ≥ N, |s n - a| < ε
 
 end
-
