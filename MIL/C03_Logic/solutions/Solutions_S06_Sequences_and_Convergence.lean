@@ -84,7 +84,7 @@ theorem aux {s t : ℕ → ℝ} {a : ℝ} (cs : ConvergesTo s a) (ct : Converges
   have ngeN₁ : n ≥ N₁ := le_of_max_le_right ngt
   calc
     |s n * t n - 0| = |s n| * |t n - 0| := by rw [sub_zero, abs_mul, sub_zero]
-    _ < B * (ε / B) := (mul_lt_mul'' (h₀ n ngeN₀) (h₁ n ngeN₁) (abs_nonneg _) (abs_nonneg _))
+    _ < B * (ε / B) := (mul_lt_mul'' (h₀ n ngeN₀) (h₁ n ngeN₁) (abs_nonneg _) (abs_nonneg _)) --!!!W This line is just insane.
     _ = ε := mul_div_cancel₀ _ (ne_of_lt Bpos).symm
 
 theorem convergesTo_mul {s t : ℕ → ℝ} {a b : ℝ}
