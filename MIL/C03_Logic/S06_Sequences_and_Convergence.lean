@@ -26,7 +26,7 @@ theorem convergesTo_const (a : ℝ) : ConvergesTo (fun _x : ℕ ↦ a) a := by
   intro n nge
   rw [sub_self, abs_zero]
   apply εpos
-
+--1-------------------------------------------------------------------------------------------------------------------------------------------
 theorem convergesTo_add {s t : ℕ → ℝ} {a b : ℝ}
       (cs : ConvergesTo s a) (ct : ConvergesTo t b) :
     ConvergesTo (fun n ↦ s n + t n) (a + b) := by
@@ -59,7 +59,7 @@ theorem convergesTo_add {s t : ℕ → ℝ} {a b : ℝ}
   have h2 := add_lt_add_of_lt_of_lt hns hnt
   rw[← he2] at h2
   apply lt_of_le_of_lt h_abs2 h2
-
+--2-----------------------------------------------------------------------------------------------------------------------------------------
 theorem convergesTo_mul_const {s : ℕ → ℝ} {a : ℝ} (c : ℝ) (cs : ConvergesTo s a) :
     ConvergesTo (fun n ↦ c * s n) (c * a) := by
   by_cases h : c = 0
@@ -105,7 +105,7 @@ theorem convergesTo_mul_const {s : ℕ → ℝ} {a : ℝ} (c : ℝ) (cs : Conver
   · apply h1
     assumption
   · assumption
-
+--3---------------------------------------------------------------------------------------------------------------------------------------------
 theorem exists_abs_le_of_convergesTo {s : ℕ → ℝ} {a : ℝ} (cs : ConvergesTo s a) :
     ∃ N b, ∀ n, N ≤ n → |s n| < b := by
   rcases cs 1 zero_lt_one with ⟨N, h⟩
@@ -131,7 +131,7 @@ theorem exists_abs_le_of_convergesTo {s : ℕ → ℝ} {a : ℝ} (cs : Converges
   apply lt_add_of_sub_right_lt at h4
   rw[add_comm] at h4
   assumption
-
+--4---------------------------------------------------------------------------------------------------------------------------------------------------------
 theorem aux {s t : ℕ → ℝ} {a : ℝ} (cs : ConvergesTo s a) (ct : ConvergesTo t 0) :
     ConvergesTo (fun n ↦ s n * t n) 0 := by
   intro ε εpos
@@ -140,7 +140,38 @@ theorem aux {s t : ℕ → ℝ} {a : ℝ} (cs : ConvergesTo s a) (ct : Converges
   have Bpos : 0 < B := lt_of_le_of_lt (abs_nonneg _) (h₀ N₀ (le_refl _))
   have pos₀ : ε / B > 0 := div_pos εpos Bpos
   rcases ct _ pos₀ with ⟨N₁, h₁⟩
-  sorry
+  use max N₀ N₁
+  intro n hn
+  have h1 : N₀ ≤ n := by
+    have h2 : N₀ ≤ max N₀ N₁ := by
+      apply le_max_left
+    rw[ge_iff_le] at hn
+    apply le_trans h2 hn
+  have h2 : N₁ ≤ n := by
+    have h3 : N₁ ≤ max N₀ N₁ := by
+      apply le_max_right
+    rw[ge_iff_le] at hn
+    apply le_trans h3 hn
+  simp?
+  apply h₁ at h2
+  apply h₀ at h1
+  have h4 : |t n - 0| * |s n| < (ε / B) * B := by
+    apply mul_lt_mul_of_nonneg h2 h1
+    · apply abs_nonneg
+    · apply abs_nonneg
+  have h5 : ε = (ε / B) * B := by
+    rw[mul_comm]
+    rw[← mul_div_assoc]
+    rw[mul_comm]
+    rw[mul_div_assoc]
+    rw[div_self]
+    · simp?
+    rw[ne_comm]
+    apply ne_of_lt Bpos
+  rw[← h5] at h4
+  simp at h4
+  rw[mul_comm]
+  assumption
 
 theorem convergesTo_mul {s t : ℕ → ℝ} {a b : ℝ}
       (cs : ConvergesTo s a) (ct : ConvergesTo t b) :
@@ -153,12 +184,17 @@ theorem convergesTo_mul {s t : ℕ → ℝ} {a b : ℝ}
   convert convergesTo_add h₁ (convergesTo_mul_const b cs) using 1
   · ext; ring
   ring
-
+--5--------------------------------------------------------------------------------------------------------------------------------------------------
 theorem convergesTo_unique {s : ℕ → ℝ} {a b : ℝ}
       (sa : ConvergesTo s a) (sb : ConvergesTo s b) :
     a = b := by
   by_contra abne
-  have : |a - b| > 0 := by sorry
+  have : |a - b| > 0 := by 
+    rw[gt_iff_lt]
+    rw[abs_pos]
+    intro h
+    contrapose! abne
+    linarith
   let ε := |a - b| / 2
   have εpos : ε > 0 := by
     change |a - b| / 2 > 0
@@ -166,9 +202,29 @@ theorem convergesTo_unique {s : ℕ → ℝ} {a b : ℝ}
   rcases sa ε εpos with ⟨Na, hNa⟩
   rcases sb ε εpos with ⟨Nb, hNb⟩
   let N := max Na Nb
-  have absa : |s N - a| < ε := by sorry
-  have absb : |s N - b| < ε := by sorry
-  have : |a - b| < |a - b| := by sorry
+  have absa : |s N - a| < ε := by 
+    apply hNa
+    rw[ge_iff_le]
+    unfold N
+    apply le_max_left
+  have absb : |s N - b| < ε := by 
+    apply hNb
+    rw[ge_iff_le]
+    unfold N
+    apply le_max_right
+  have : |a - b| < |a - b| := by 
+    have h1 : ε + ε = |a-b| := by
+      unfold ε
+      linarith
+    nth_rw 2 [← h1]
+    have h2 : |(s N - a) + (b - s N)| ≤ |s N - a| + |b - s N| := by
+      apply abs_add_le
+    simp? at h2
+    rw[abs_sub_comm] at h2
+    nth_rw 3 [abs_sub_comm] at h2
+    have h3 : |s N - a| + |s N - b| < ε + ε := by
+      apply add_lt_add_of_lt_of_lt absa absb
+    apply lt_of_le_of_lt h2 h3
   exact lt_irrefl _ this
 
 section
