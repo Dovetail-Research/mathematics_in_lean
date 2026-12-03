@@ -42,9 +42,22 @@ example : s ∩ (t ∪ u) ⊆ s ∩ t ∪ s ∩ u := by
   rintro x ⟨xs, xt | xu⟩
   · left; exact ⟨xs, xt⟩
   · right; exact ⟨xs, xu⟩
-
+--1---------------------------------------------------------------------------------------------------------
 example : s ∩ t ∪ s ∩ u ⊆ s ∩ (t ∪ u) := by
-  sorry
+  rw[subset_def,Set.union_def, Set.union_def, inter_def, inter_def, inter_def]
+  simp only [mem_ofPred]
+  intro x h
+  rcases h with ⟨h1, h2⟩
+  | h3
+  constructor
+  · assumption
+  · left
+    assumption
+  rcases h3 with ⟨h1, h2⟩
+  constructor
+  · assumption
+  · right
+    assumption
 example : (s \ t) \ u ⊆ s \ (t ∪ u) := by
   intro x xstu
   have xs : x ∈ s := xstu.1.1
@@ -62,9 +75,20 @@ example : (s \ t) \ u ⊆ s \ (t ∪ u) := by
   rintro x ⟨⟨xs, xnt⟩, xnu⟩
   use xs
   rintro (xt | xu) <;> contradiction
-
+--2-------------------------------------------------------------------------------------------------------
 example : s \ (t ∪ u) ⊆ (s \ t) \ u := by
-  sorry
+  intro x
+  rw[Set.mem_sdiff, Set.mem_sdiff, Set.mem_sdiff, Set.mem_union]
+  intro h
+  rcases h with ⟨h1, h2⟩
+  simp? at h2
+  rcases h2 with ⟨h3, h4⟩
+  constructor
+  · constructor
+    · assumption
+    · assumption
+  · assumption
+
 example : s ∩ t = t ∩ s := by
   ext x
   simp only [mem_inter_iff]
@@ -82,19 +106,112 @@ example : s ∩ t = t ∩ s := by
   · rintro x ⟨xs, xt⟩; exact ⟨xt, xs⟩
   · rintro x ⟨xt, xs⟩; exact ⟨xs, xt⟩
 
+--3--------------------------------------------------------------------------------------------------------
+
 example : s ∩ t = t ∩ s :=
-    Subset.antisymm sorry sorry
+    rw[inter_def, inter_def]
+  ext x
+  simp only [mem_ofPred]
+  rw[and_comm]
+
+--4--------------------------------------------------------------------------------------------------
 example : s ∩ (s ∪ t) = s := by
-  sorry
+  rw[inter_def, Set.union_def]
+  ext h
+  simp only [mem_ofPred]
+  constructor
+  · intro h2
+    rcases h2 with ⟨h3, h4⟩
+    assumption
+  · intro h2
+    constructor
+    · assumption
+    · left
+      assumption
+--5---------------------------------------------------------------------------------------------
 
 example : s ∪ s ∩ t = s := by
-  sorry
-
+  rw[inter_def, Set.union_def]
+  ext h
+  simp only [mem_ofPred]
+  constructor
+  · intro h2
+    cases h2 with
+      | inl h3 =>
+        assumption
+      | inr h4 =>
+        exact h4.left
+  · intro h2
+    left
+    assumption
+--6----------------------------------------------------------------------------------------------------------
 example : s \ t ∪ t = s ∪ t := by
-  sorry
-
+  rw[Set.union_def, Set.union_def]
+  ext x
+  simp only [mem_ofPred]
+  rw[Set.mem_sdiff]
+  constructor
+  · intro h2
+    cases h2 with
+    | inl h3 =>
+      left
+      exact h3.left
+    | inr h4 =>
+      right
+      assumption
+  · intro h2
+    by_cases h3 : x ∈ t
+    · right
+      assumption
+    · left
+      constructor
+      · cases h2 with
+        | inl h4 =>
+          assumption
+        | inr h5 =>
+          apply h3 at h5
+          tauto
+      · assumption
+--7-----------------------------------------------------------------------------------------------------------
 example : s \ t ∪ t \ s = (s ∪ t) \ (s ∩ t) := by
-  sorry
+  rw[Set.union_def, Set.union_def, inter_def]
+  ext x
+  simp only [mem_ofPred]
+  rw[Set.mem_sdiff, Set.mem_sdiff, Set.mem_sdiff]
+  simp only [mem_ofPred]
+  simp?
+  constructor
+  · intro h
+    cases h with
+    | inl h1 =>
+      constructor
+      · left
+        exact h1.left
+      · intro h2
+        exact h1.right
+    | inr h2 =>
+      constructor
+      · right
+        exact h2.left
+      · intro h3
+        apply h2.right at h3
+        tauto
+  · intro h
+    rcases h with ⟨h1, h2⟩
+    by_cases h3 : x ∈ s
+    · left
+      constructor
+      · assumption
+      · apply h2 at h3
+        assumption
+    · right
+      constructor
+      · cases h1 with
+        | inl h5 =>
+          tauto
+        | inr h6 =>
+          assumption
+      · assumption
 
 def evens : Set ℕ :=
   { n | Even n }
@@ -113,9 +230,19 @@ example (x : ℕ) (h : x ∈ (∅ : Set ℕ)) : False :=
 
 example (x : ℕ) : x ∈ (univ : Set ℕ) :=
   trivial
-
+--8----------------------------------------------------------------------------------------------------------------------
 example : { n | Nat.Prime n } ∩ { n | n > 2 } ⊆ { n | ¬Even n } := by
-  sorry
+  rw[subset_def, inter_def]
+  intro x
+  simp?
+  intro h h1
+  apply Nat.Prime.eq_two_or_odd at h
+  cases h with
+  | inl h2 =>
+    linarith
+  | inr h3 =>
+    rw[Nat.odd_iff]
+    assumption
 
 #print Prime
 
