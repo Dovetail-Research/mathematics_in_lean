@@ -57,6 +57,11 @@ example (h : Monotone f) (h' : f a < f b) : a < b := by
   intro h''
   apply not_lt_of_ge (h h'')
   apply h'
+-- Alternative solution Guillermo, more natural
+-- example (h : Monotone f) (h' : f a < f b) : a < b := by
+--   have hnfagefb : ¬ f a ≥ f b := not_le_of_gt h'
+--   have hnageb : ¬ a ≥ b := fun ha => hnfagefb (h ha)
+--   exact lt_of_not_ge hnageb
 
 example (h : a ≤ b) (h' : f b < f a) : ¬Monotone f := by
   intro h2
