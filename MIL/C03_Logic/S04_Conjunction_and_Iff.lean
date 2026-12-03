@@ -64,8 +64,18 @@ example {x y : ℝ} (h : x ≤ y ∧ x ≠ y) : ¬y ≤ x := by
 example {x y : ℝ} (h : x ≤ y ∧ x ≠ y) : ¬y ≤ x :=
   fun h' ↦ h.right (le_antisymm h.left h')
 
-example {m n : ℕ} (h : m ∣ n ∧ m ≠ n) : m ∣ n ∧ ¬n ∣ m :=
-  sorry
+
+#check Nat.dvd_antisymm
+
+example {m n : ℕ} (h : m ∣ n ∧ m ≠ n) : m ∣ n ∧ ¬n ∣ m := by
+  constructor
+  . apply h.left -- Proves m|n
+  have h₀ :=  Nat.dvd_antisymm h.left -- says n ∣ m → m = n (since we have m|n)
+  by_contra h₁ -- assume n|m for contradiction
+  have h₂ := h₀ h₁ -- applying h₀ to h₁ implies that m=n
+  exact h.right h₂ -- h.right says that n ≠ m so this proves false
+
+
 
 example : ∃ x : ℝ, 2 < x ∧ x < 4 :=
   ⟨5 / 2, by norm_num, by norm_num⟩
@@ -102,15 +112,53 @@ example {x y : ℝ} (h : x ≤ y) : ¬y ≤ x ↔ x ≠ y := by
 example {x y : ℝ} (h : x ≤ y) : ¬y ≤ x ↔ x ≠ y :=
   ⟨fun h₀ h₁ ↦ h₀ (by rw [h₁]), fun h₀ h₁ ↦ h₀ (le_antisymm h h₁)⟩
 
-example {x y : ℝ} : x ≤ y ∧ ¬y ≤ x ↔ x ≤ y ∧ x ≠ y :=
-  sorry
+#check Nat.dvd_antisymm
+#check le_refl
+#check le_antisymm
+example {x y : ℝ} : x ≤ y ∧ ¬y ≤ x ↔ x ≤ y ∧ x ≠ y := by
+  constructor
+  . intro h
+    constructor
+    exact h.left
+    intro hh
+    have h₀:= le_refl y
+    rw [hh] at h
+    exact h.right h₀
+  intro g
+  constructor
+  . exact g.left
+  . intro gg
+    have h₁:= le_antisymm g.left gg
+    exact g.right h₁
+
+
+
+
+#check eq_zero_of_pow_eq_zero
+
+#check sq_nonneg
 
 theorem aux {x y : ℝ} (h : x ^ 2 + y ^ 2 = 0) : x = 0 :=
-  have h' : x ^ 2 = 0 := by sorry
+  have h' : x ^ 2 = 0 := by
+    have h₀ := sq_nonneg y
+    have h₁ :=  sq_nonneg x
+    linarith
   eq_zero_of_pow_eq_zero h'
 
-example (x y : ℝ) : x ^ 2 + y ^ 2 = 0 ↔ x = 0 ∧ y = 0 :=
-  sorry
+example (x y : ℝ) : x ^ 2 + y ^ 2 = 0 ↔ x = 0 ∧ y = 0 := by
+  constructor
+  intro h
+  have h₀:= aux h -- get x=0
+  rw[add_comm] at h -- switch x and y in h
+  have h₁ := aux h -- get y=0
+  constructor -- need to prove x=0 and y=0, split it up
+  exact h₀
+  exact h₁
+  intro h -- now need to prove x=0 and y=0 implies x^2+y^2=0
+  rw[h.left, h.right] -- re-write x^2+y^2 with x=0 y=0
+  linarith
+
+
 
 section
 
@@ -131,15 +179,39 @@ theorem not_monotone_iff {f : ℝ → ℝ} : ¬Monotone f ↔ ∃ x y, x ≤ y �
   rfl
 
 example : ¬Monotone fun x : ℝ ↦ -x := by
-  sorry
+  rw[not_monotone_iff]
+  use 1,2
+  constructor --  now use linarith twice to prove 1 ≤ 2  and -1>-2
+  . linarith
+  . linarith
 
 section
 variable {α : Type*} [PartialOrder α]
 variable (a b : α)
 
+#check lt_iff_le_not_ge
 example : a < b ↔ a ≤ b ∧ a ≠ b := by
   rw [lt_iff_le_not_ge]
-  sorry
+  constructor
+  . intro h
+    constructor
+    . exact h.left
+    by_contra g
+    have h₁ := le_refl b
+    rw [g] at h
+    exact h.right h₁
+  . intro hh
+    constructor
+    . exact hh.left
+    . by_contra gg
+      have h₂ := le_antisymm hh.left gg
+      exact hh.right h₂
+
+
+
+
+
+
 
 end
 
@@ -149,10 +221,24 @@ variable (a b c : α)
 
 example : ¬a < a := by
   rw [lt_iff_le_not_ge]
-  sorry
+  push Not -- turns the goal into a ≤ a → a ≤ a
+  intro h -- introduces a ≤ a
+  exact h -- a ≤ a proves a ≤ a (huge brain move)
 
+#check lt_iff_le_not_ge
 example : a < b → b < c → a < c := by
   simp only [lt_iff_le_not_ge]
-  sorry
+  intro h g
+  constructor
+  . have h₀:= le_trans h.left g.left
+    exact h₀
+  intro hh
+  have h₁ :=le_trans hh h.left
+  exact g.right h₁
+
+
+
+
+
 
 end

@@ -27,6 +27,7 @@ theorem convergesTo_const (a : ℝ) : ConvergesTo (fun _x : ℕ ↦ a) a := by
   rw [sub_self, abs_zero]
   apply εpos
 
+#check max_le_iff
 theorem convergesTo_add {s t : ℕ → ℝ} {a b : ℝ}
       (cs : ConvergesTo s a) (ct : ConvergesTo t b) :
     ConvergesTo (fun n ↦ s n + t n) (a + b) := by
@@ -36,8 +37,20 @@ theorem convergesTo_add {s t : ℕ → ℝ} {a b : ℝ}
   rcases cs (ε / 2) ε2pos with ⟨Ns, hs⟩
   rcases ct (ε / 2) ε2pos with ⟨Nt, ht⟩
   use max Ns Nt
-  sorry
+  intro n hn
+  have h : |s n + t n - (a + b)| = |s n - a + (t n - b)| := by congr; ring
+  rw[h]
+  have h0 := abs_add_le (s n - a) (t n - b)
+  have h1 := max_le_iff.mp hn
+  have h2 := hs n h1.left
+  have h3 := ht n h1.right
+  have h4 : |s n - a + (t n - b)| < ε := by linarith
+  exact h4
 
+
+#check abs_mul
+#check mul_comm
+#check lt_div_iff₀ --  a < b / c ↔ a * c < b
 theorem convergesTo_mul_const {s : ℕ → ℝ} {a : ℝ} (c : ℝ) (cs : ConvergesTo s a) :
     ConvergesTo (fun n ↦ c * s n) (c * a) := by
   by_cases h : c = 0
@@ -47,7 +60,27 @@ theorem convergesTo_mul_const {s : ℕ → ℝ} {a : ℝ} (c : ℝ) (cs : Conver
     rw [h]
     ring
   have acpos : 0 < |c| := abs_pos.mpr h
-  sorry
+  intro e hepos
+  dsimp
+  have h0: e/|c| > 0 := div_pos hepos acpos
+  unfold ConvergesTo at cs
+  rcases cs (e/|c|) h0 with ⟨NN,hn⟩
+  use NN
+  intro n
+  have h1 :  |c * s n - c * a| = |c * (s n - a)| := by congr ; linarith ;
+  have h2 : |c * (s n - a)| = |c| * |s n -a| := abs_mul c (s n - a)
+  have h3 : |c * s n - c * a| = |c| * |s n -a| := Eq.trans h1 h2
+  rw[h3]
+  have h4 := hn n
+  rw[lt_div_iff₀ acpos] at h4
+  rw[mul_comm] at h4
+  exact h4
+
+
+
+
+
+
 
 theorem exists_abs_le_of_convergesTo {s : ℕ → ℝ} {a : ℝ} (cs : ConvergesTo s a) :
     ∃ N b, ∀ n, N ≤ n → |s n| < b := by
@@ -101,4 +134,3 @@ def ConvergesTo' (s : α → ℝ) (a : ℝ) :=
   ∀ ε > 0, ∃ N, ∀ n ≥ N, |s n - a| < ε
 
 end
-
