@@ -7,12 +7,13 @@ variable {α : Type*}
 variable (s t u : Set α)
 open Set
 
+#check mem_ofPred
 example (h : s ⊆ t) : s ∩ u ⊆ t ∩ u := by
   rw [subset_def, inter_def, inter_def]
   rw [subset_def] at h
-  simp only [mem_ofPred]
+  simp only [mem_ofPred] --Pretty nifty
   rintro x ⟨xs, xu⟩
-  exact ⟨h _ xs, xu⟩
+  exact ⟨h x xs, xu⟩ --!!!W Replaced _ with x. Why use _ at all? It can only cause confusion
 
 example (h : s ⊆ t) : s ∩ u ⊆ t ∩ u := by
   simp only [subset_def, mem_inter_iff] at *
@@ -21,7 +22,7 @@ example (h : s ⊆ t) : s ∩ u ⊆ t ∩ u := by
 
 example (h : s ⊆ t) : s ∩ u ⊆ t ∩ u := by
   intro x xsu
-  exact ⟨h xsu.1, xsu.2⟩
+  exact ⟨h xsu.1, xsu.2⟩ --!!!W I'm surprised xsu is so readily split into left and right like this
 
 example (h : s ⊆ t) : s ∩ u ⊆ t ∩ u :=
   fun _x ⟨xs, xu⟩ ↦ ⟨h xs, xu⟩
@@ -43,8 +44,19 @@ example : s ∩ (t ∪ u) ⊆ s ∩ t ∪ s ∩ u := by
   · left; exact ⟨xs, xt⟩
   · right; exact ⟨xs, xu⟩
 
+--#1
 example : s ∩ t ∪ s ∩ u ⊆ s ∩ (t ∪ u) := by
-  sorry
+  intro x hx
+  rcases hx with xst | xsu --2
+  · constructor --2
+    · use xst.1 --!!!W Why exactly does this work? This isn't what I thought use did
+    · left --!!!W So sometimes the interpreter is really smart
+      use xst.2
+  · constructor --2
+    · use xsu.1
+    · right
+      use xsu.2
+
 example : (s \ t) \ u ⊆ s \ (t ∪ u) := by
   intro x xstu
   have xs : x ∈ s := xstu.1.1
@@ -63,8 +75,16 @@ example : (s \ t) \ u ⊆ s \ (t ∪ u) := by
   use xs
   rintro (xt | xu) <;> contradiction
 
+--#2
 example : s \ (t ∪ u) ⊆ (s \ t) \ u := by
-  sorry
+  rintro x ⟨xs, xntu⟩
+  simp at xntu --!!!W Feels like cheating
+  constructor --2
+  · constructor --2
+    · exact xs
+    · exact xntu.1
+  · exact xntu.2
+
 example : s ∩ t = t ∩ s := by
   ext x
   simp only [mem_inter_iff]
@@ -82,19 +102,52 @@ example : s ∩ t = t ∩ s := by
   · rintro x ⟨xs, xt⟩; exact ⟨xt, xs⟩
   · rintro x ⟨xt, xs⟩; exact ⟨xs, xt⟩
 
+--#3
 example : s ∩ t = t ∩ s :=
-    Subset.antisymm sorry sorry
-example : s ∩ (s ∪ t) = s := by
-  sorry
+    Subset.antisymm sorry sorry --!!!W The solution they have uses functions and I don't understand
 
+--#4
+example : s ∩ (s ∪ t) = s := by
+  ext x
+  simp only [mem_inter_iff]
+  constructor --2
+  · intro ⟨xs, xst⟩; exact xs
+  · intro xs
+    constructor --2
+    · exact xs
+    · left; exact xs
+
+--#5
 example : s ∪ s ∩ t = s := by
   sorry
 
+--#6
 example : s \ t ∪ t = s ∪ t := by
   sorry
 
+--#7
 example : s \ t ∪ t \ s = (s ∪ t) \ (s ∩ t) := by
-  sorry
+  ext x; simp
+  constructor --2
+  · rintro hx
+    rcases hx with xsnt | xtns --2
+    · constructor --2
+      · left; exact xsnt.1
+      · intro xs xnt
+        exact xsnt.2 xnt
+    · constructor --2
+      · right; exact xtns.1
+      · intro xs xt
+        exact xtns.2 xs
+  · rintro ⟨hx1, hx2⟩
+    rcases hx1 with xs | xt --2
+    · left; constructor --2
+      · exact xs
+      · exact hx2 xs
+    · right; constructor --2
+      · exact xt
+      · intro xs
+        exact hx2 xs xt
 
 def evens : Set ℕ :=
   { n | Even n }
@@ -105,7 +158,7 @@ def odds : Set ℕ :=
 example : evens ∪ odds = univ := by
   rw [evens, odds]
   ext n
-  simp [-Nat.not_even_iff_odd]
+  simp [-Nat.not_even_iff_odd] --!!!W I don't really get what's happening here
   apply Classical.em
 
 example (x : ℕ) (h : x ∈ (∅ : Set ℕ)) : False :=
@@ -114,8 +167,16 @@ example (x : ℕ) (h : x ∈ (∅ : Set ℕ)) : False :=
 example (x : ℕ) : x ∈ (univ : Set ℕ) :=
   trivial
 
+--#8
+#check Nat.Prime.eq_two_or_odd
+#check Nat.odd_iff
 example : { n | Nat.Prime n } ∩ { n | n > 2 } ⊆ { n | ¬Even n } := by
-  sorry
+  intro n; simp
+  intro nPrime Twoltn
+  have nPrime' : n = 2 ∨ n % 2 = 1 := Nat.Prime.eq_two_or_odd nPrime
+  rcases nPrime' with nEqTwo | nOdd' --2
+  · linarith --!!!W My savior!
+  · exact Nat.odd_iff.mpr nOdd'
 
 #print Prime
 
@@ -129,7 +190,7 @@ example (n : ℕ) (h : Prime n) : Nat.Prime n := by
   exact h
 
 example (n : ℕ) (h : Prime n) : Nat.Prime n := by
-  rwa [Nat.prime_iff]
+  rwa [Nat.prime_iff] --!!!W They really needed to elaborate on this. What does this mean?
 
 end
 
@@ -150,11 +211,16 @@ example (h : ∃ x ∈ s, ¬Even x ∧ Prime x) : ∃ x ∈ s, Prime x := by
 section
 variable (ssubt : s ⊆ t)
 
+--#9
 example (h₀ : ∀ x ∈ t, ¬Even x) (h₁ : ∀ x ∈ t, Prime x) : ∀ x ∈ s, ¬Even x ∧ Prime x := by
   sorry
 
+--#10
 example (h : ∃ x ∈ s, ¬Even x ∧ Prime x) : ∃ x ∈ t, Prime x := by
-  sorry
+  rcases h with ⟨x, xs, xNotEven, xPrime⟩
+  use x; constructor --2
+  · exact ssubt xs
+  · exact xPrime
 
 end
 
@@ -191,9 +257,22 @@ example : (⋂ i, A i ∩ B i) = (⋂ i, A i) ∩ ⋂ i, B i := by
   · exact h1 i
   exact h2 i
 
+--#11
+example : (s ∪ ⋂ i, A i) = ⋂ i, (A i ∪ s) := by --!!!W parentheses very unclear
+  ext x; simp
+  constructor --2
+  · rintro xsUnion i
+    rcases xsUnion with xs | xUnion --2
+    · right; exact xs
+    · left; exact xUnion i
+  · rintro hx
+    by_cases xs : x ∈ s --2 --!!! I don't like the authors' suggestion since this leaves opposite hypotheses with the same name
+    · left; exact xs
+    · right; intro i
+      rcases hx i with xUnion | xs' --2
+      · exact xUnion
+      · contradiction
 
-example : (s ∪ ⋂ i, A i) = ⋂ i, A i ∪ s := by
-  sorry
 
 def primes : Set ℕ :=
   { x | Nat.Prime x }
@@ -213,6 +292,7 @@ example : (⋂ p ∈ primes, { x | ¬p ∣ x }) ⊆ { x | x = 1 } := by
   simp
   apply Nat.exists_prime_and_dvd
 
+--#12
 example : (⋃ p ∈ primes, { x | x ≤ p }) = univ := by
   sorry
 
@@ -235,4 +315,3 @@ example : ⋂₀ s = ⋂ t ∈ s, t := by
   rfl
 
 end
-

@@ -72,7 +72,6 @@ theorem convergesTo_mul_const {s : ℕ → ℝ} {a : ℝ} (c : ℝ) (cs : Conver
     rw [h']
     sorry
 
-
 --#3
 #check sub_le_iff_le_add
 #check abs_add_le
@@ -102,7 +101,7 @@ theorem aux {s t : ℕ → ℝ} {a : ℝ} (cs : ConvergesTo s a) (ct : Converges
   rcases exists_abs_le_of_convergesTo cs with ⟨N₀, B, h₀⟩
   have Bpos : 0 < B := lt_of_le_of_lt (abs_nonneg _) (h₀ N₀ (le_refl _))
   have pos₀ : ε / B > 0 := div_pos εpos Bpos
-  rcases ct (ε / B) pos₀ with ⟨N₁, h₁⟩ --I replaced _ with (ε / B) because that wasn't obvious to me
+  rcases ct _ pos₀ with ⟨N₁, h₁⟩ --I replaced _ with (ε / B) because that wasn't obvious to me
   simp at h₁
   let M := max N₀ N₁
   use M; intro m hm
@@ -173,11 +172,14 @@ theorem convergesTo_unique {s : ℕ → ℝ} {a b : ℝ}
   have : |a - b| < |a - b| := by
     have : a - s N + s N = a := sub_add_cancel a (s N)
     nth_rw 1 [← this]
-    have : a - s N + s N - b = a - s N + (s N - b) :=by sorry
+    have : a - s N + s N - b = a - s N + (s N - b) :=by
+      rw [sub_eq_add_neg, add_assoc, ← sub_eq_add_neg]
     rw [this]
     apply lt_of_le_of_lt (abs_add_le (a - s N) (s N - b)) _
     rw [abs_sub_comm a (s N) ]
-    have : |a - b| = ε + ε := by sorry
+    have : |a - b| = ε + ε := by
+      unfold ε --!!!W Taken from Leo's solution. I always forget about unfold and always try rw [ε]
+      linarith
     rw [this]
     have : |s N - a| + |s N - b| < ε + ε :=by linarith
     exact this
