@@ -124,21 +124,34 @@ example {x y : ℝ} (h : x ≤ y) : ¬y ≤ x ↔ x ≠ y :=
 
 example {x y : ℝ} : x ≤ y ∧ ¬y ≤ x ↔ x ≤ y ∧ x ≠ y := by
   constructor
-  intro h
+  · intro h
+    rcases h with ⟨hl, hr⟩
+    constructor
+    · exact hl
+    · intro h'
+      apply hr
+      rw [h']
+  · intro h
+    rcases h with ⟨h0, h1⟩
+    constructor
+    · exact h0
+    · intro h''
+      exact h1 (le_antisymm h0 h'')
+
+
+theorem aux {x y : ℝ} (h : x ^ 2 + y ^ 2 = 0) : x = 0 := by
+  have h' : x ^ 2 = 0 := by linarith [pow_two_nonneg x, pow_two_nonneg y]
+  exact (pow_eq_zero_iff two_ne_zero).mp h'
+
+example (x y : ℝ) : x ^ 2 + y ^ 2 = 0 ↔ x = 0 ∧ y = 0 := by
   constructor
-  rcases h with ⟨hl, hr⟩
-  apply hl
-  intro h'
-  sorry
-  sorry
-
-
-theorem aux {x y : ℝ} (h : x ^ 2 + y ^ 2 = 0) : x = 0 :=
-  have h' : x ^ 2 = 0 := by sorry
-  eq_zero_of_pow_eq_zero h'
-
-example (x y : ℝ) : x ^ 2 + y ^ 2 = 0 ↔ x = 0 ∧ y = 0 :=
-  sorry
+  · intro h
+    constructor
+    · exact aux h
+    · rw [add_comm] at h
+      exact aux h
+  · rintro ⟨rfl, rfl⟩
+    norm_num
 
 section
 
@@ -159,7 +172,9 @@ theorem not_monotone_iff {f : ℝ → ℝ} : ¬Monotone f ↔ ∃ x y, x ≤ y �
   rfl
 
 example : ¬Monotone fun x : ℝ ↦ -x := by
-  sorry
+  intro h
+  have : -(0 : ℝ) ≤ -1 := h zero_le_one
+  linarith
 
 section
 variable {α : Type*} [PartialOrder α]
@@ -167,7 +182,19 @@ variable (a b : α)
 
 example : a < b ↔ a ≤ b ∧ a ≠ b := by
   rw [lt_iff_le_not_ge]
-  sorry
+  constructor
+  · rintro ⟨h0, h1⟩
+    constructor
+    · exact h0
+    · intro h2
+      apply h1
+      rw [h2]
+  · rintro ⟨h0, h1⟩
+    constructor
+    · exact h0
+    · intro h2
+      apply h1
+      exact le_antisymm h0 h2
 
 end
 
@@ -177,10 +204,16 @@ variable (a b c : α)
 
 example : ¬a < a := by
   rw [lt_iff_le_not_ge]
-  sorry
+  rintro ⟨h0, h1⟩
+  exact h1 h0
 
 example : a < b → b < c → a < c := by
   simp only [lt_iff_le_not_ge]
-  sorry
+  rintro ⟨h0, h1⟩ ⟨h2, _⟩
+  constructor
+  · exact le_trans h0 h2
+  · intro h4
+    apply h1
+    exact le_trans h2 h4
 
 end
