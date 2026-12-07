@@ -155,9 +155,11 @@ def evens : Set ℕ :=
 def odds : Set ℕ :=
   { n | ¬Even n }
 
+#check Nat.not_even_iff_odd
 example : evens ∪ odds = univ := by
   rw [evens, odds]
   ext n
+  -- simp
   simp [-Nat.not_even_iff_odd] --!!!W I don't really get what's happening here
   apply Classical.em
 
@@ -293,8 +295,15 @@ example : (⋂ p ∈ primes, { x | ¬p ∣ x }) ⊆ { x | x = 1 } := by
   apply Nat.exists_prime_and_dvd
 
 --#12
+#check Nat.exists_infinite_primes
+#check mem_ofPred
 example : (⋃ p ∈ primes, { x | x ≤ p }) = univ := by
-  sorry
+  apply eq_univ_of_forall
+  intro x
+  simp
+  rcases Nat.exists_infinite_primes x with ⟨p, xlep, pPrime⟩ --!!!W rcases is good for introducing theorems as hypotheses in general
+  use p
+  exact ⟨pPrime, xlep⟩
 
 end
 

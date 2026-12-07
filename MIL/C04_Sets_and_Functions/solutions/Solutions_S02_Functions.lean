@@ -13,6 +13,7 @@ variable (u v : Set β)
 open Function
 open Set
 
+--#1
 example : f '' s ⊆ v ↔ s ⊆ f ⁻¹' v := by
   constructor
   · intro h x xs
@@ -23,15 +24,18 @@ example : f '' s ⊆ v ↔ s ⊆ f ⁻¹' v := by
   rw [← fxeq]
   apply h xs
 
+--#2
 example (h : Injective f) : f ⁻¹' (f '' s) ⊆ s := by
   rintro x ⟨y, ys, fxeq⟩
   rw [← h fxeq]
   exact ys
 
+--#3
 example : f '' (f ⁻¹' u) ⊆ u := by
   rintro y ⟨x, xmem, rfl⟩
   exact xmem
 
+--#4
 example (h : Surjective f) : u ⊆ f '' (f ⁻¹' u) := by
   intro y yu
   rcases h y with ⟨x, fxeq⟩
@@ -42,22 +46,27 @@ example (h : Surjective f) : u ⊆ f '' (f ⁻¹' u) := by
     exact yu
   exact fxeq
 
+--#5
 example (h : s ⊆ t) : f '' s ⊆ f '' t := by
   rintro y ⟨x, xs, fxeq⟩
   use x, h xs
 
+--#6
 example (h : u ⊆ v) : f ⁻¹' u ⊆ f ⁻¹' v := by
   intro x; apply h
 
+--#7
 example : f ⁻¹' (u ∪ v) = f ⁻¹' u ∪ f ⁻¹' v := by
   ext x; rfl
 
+--#8
 example : f '' (s ∩ t) ⊆ f '' s ∩ f '' t := by
   rintro y ⟨x, ⟨xs, xt⟩, rfl⟩
   constructor
   · use x, xs
   · use x, xt
 
+--#9
 example (h : Injective f) : f '' s ∩ f '' t ⊆ f '' (s ∩ t) := by
   rintro y ⟨⟨x₁, x₁s, rfl⟩, ⟨x₂, x₂t, fx₂eq⟩⟩
   use x₁
@@ -67,6 +76,7 @@ example (h : Injective f) : f '' s ∩ f '' t ⊆ f '' (s ∩ t) := by
     exact x₂t
   · rfl
 
+--#10
 example : f '' s \ f '' t ⊆ f '' (s \ t) := by
   rintro y ⟨⟨x₁, x₁s, rfl⟩, h⟩
   use x₁
@@ -78,9 +88,11 @@ example : f '' s \ f '' t ⊆ f '' (s \ t) := by
       use x₁, h'
   · rfl
 
+--#11
 example : f ⁻¹' u \ f ⁻¹' v ⊆ f ⁻¹' (u \ v) :=
   fun _x ↦ id
 
+--#12
 example : f '' s ∩ v = f '' (s ∩ f ⁻¹' v) := by
   ext y; constructor
   · rintro ⟨⟨x, xs, rfl⟩, fxv⟩
@@ -88,14 +100,17 @@ example : f '' s ∩ v = f '' (s ∩ f ⁻¹' v) := by
   rintro ⟨x, ⟨⟨xs, fxv⟩, rfl⟩⟩
   exact ⟨⟨x, xs, rfl⟩, fxv⟩
 
+--#13
 example : f '' (s ∩ f ⁻¹' u) ⊆ f '' s ∩ u := by
   rintro y ⟨x, ⟨xs, fxu⟩, rfl⟩
   exact ⟨⟨x, xs, rfl⟩, fxu⟩
 
+--#14
 example : s ∩ f ⁻¹' u ⊆ f ⁻¹' (f '' s ∩ u) := by
   rintro x ⟨xs, fxu⟩
   exact ⟨⟨x, xs, rfl⟩, fxu⟩
 
+--#15
 example : s ∪ f ⁻¹' u ⊆ f ⁻¹' (f '' s ∪ u) := by
   rintro x (xs | fxu)
   · left
@@ -104,6 +119,7 @@ example : s ∪ f ⁻¹' u ⊆ f ⁻¹' (f '' s ∪ u) := by
 
 variable {I : Type*} (A : I → Set α) (B : I → Set β)
 
+--#16
 example : (f '' ⋃ i, A i) = ⋃ i, f '' A i := by
   ext y; simp
   constructor
@@ -112,12 +128,14 @@ example : (f '' ⋃ i, A i) = ⋃ i, f '' A i := by
   rintro ⟨i, x, xAi, fxeq⟩
   exact ⟨x, ⟨i, xAi⟩, fxeq⟩
 
+--#17
 example : (f '' ⋂ i, A i) ⊆ ⋂ i, f '' A i := by
   intro y; simp
   intro x h fxeq i
   use x
   exact ⟨h i, fxeq⟩
 
+--#18
 example (i : I) (injf : Injective f) : (⋂ i, f '' A i) ⊆ f '' ⋂ i, A i := by
   intro y; simp
   intro h
@@ -131,10 +149,12 @@ example (i : I) (injf : Injective f) : (⋂ i, f '' A i) ⊆ f '' ⋂ i, A i := 
     exact x'Ai
   exact fxeq
 
+--#19
 example : (f ⁻¹' ⋃ i, B i) = ⋃ i, f ⁻¹' B i := by
   ext x
   simp
 
+--#20
 example : (f ⁻¹' ⋂ i, B i) = ⋂ i, f ⁻¹' B i := by
   ext x
   simp
@@ -145,6 +165,7 @@ section
 
 open Set Real
 
+--#21
 example : InjOn sqrt { x | x ≥ 0 } := by
   intro x xnonneg y ynonneg e
   calc
@@ -153,6 +174,7 @@ example : InjOn sqrt { x | x ≥ 0 } := by
     _ = y := by rw [sq_sqrt ynonneg]
 
 
+--#22
 example : InjOn (fun x ↦ x ^ 2) { x : ℝ | x ≥ 0 } := by
   intro x xnonneg y ynonneg e
   dsimp at *
@@ -162,6 +184,7 @@ example : InjOn (fun x ↦ x ^ 2) { x : ℝ | x ≥ 0 } := by
     _ = y := by rw [sqrt_sq ynonneg]
 
 
+--#23
 example : sqrt '' { x | x ≥ 0 } = { y | y ≥ 0 } := by
   ext y; constructor
   · rintro ⟨x, ⟨xnonneg, rfl⟩⟩
@@ -174,6 +197,7 @@ example : sqrt '' { x | x ≥ 0 } = { y | y ≥ 0 } := by
   apply sqrt_sq
   assumption
 
+--#24
 example : (range fun x ↦ x ^ 2) = { y : ℝ | y ≥ 0 } := by
   ext y
   constructor
@@ -204,6 +228,7 @@ variable (f : α → β)
 
 open Function
 
+--#25
 example : Injective f ↔ LeftInverse (inverse f) f := by
   constructor
   · intro h y
@@ -216,6 +241,7 @@ example : Injective f ↔ LeftInverse (inverse f) f := by
 example : Injective f ↔ LeftInverse (inverse f) f :=
   ⟨fun h y ↦ h (inverse_spec _ ⟨y, rfl⟩), fun h x1 x2 e ↦ by rw [← h x1, ← h x2, e]⟩
 
+--#26
 example : Surjective f ↔ RightInverse (inverse f) f := by
   constructor
   · intro h y
@@ -226,7 +252,7 @@ example : Surjective f ↔ RightInverse (inverse f) f := by
   apply h
 
 example : Surjective f ↔ RightInverse (inverse f) f :=
-  ⟨fun h _y ↦ inverse_spec _ (h _), fun h y ↦ ⟨inverse f y, h _⟩⟩
+  ⟨fun h _y ↦ inverse_spec _ (h _), fun h y ↦ ⟨inverse f y, h _⟩⟩ --When the authors decide to show off and it RUINS THE NUMBERING!
 
 end
 
@@ -234,6 +260,7 @@ section
 variable {α : Type*}
 open Function
 
+--#27
 theorem Cantor : ∀ f : α → Set α, ¬Surjective f := by
   intro f surjf
   let S := { i | i ∉ f i }
