@@ -44,7 +44,19 @@ example : s ∩ (t ∪ u) ⊆ s ∩ t ∪ s ∩ u := by
   · right; exact ⟨xs, xu⟩
 
 example : s ∩ t ∪ s ∩ u ⊆ s ∩ (t ∪ u) := by
-  sorry
+  intro x hx
+  rcases hx with ⟨a, b⟩ | ⟨c, d⟩
+  . constructor
+    . exact a
+    . left
+      exact b
+  . constructor
+    . exact c
+    . right
+      exact d
+
+
+
 example : (s \ t) \ u ⊆ s \ (t ∪ u) := by
   intro x xstu
   have xs : x ∈ s := xstu.1.1
@@ -64,7 +76,22 @@ example : (s \ t) \ u ⊆ s \ (t ∪ u) := by
   rintro (xt | xu) <;> contradiction
 
 example : s \ (t ∪ u) ⊆ (s \ t) \ u := by
-  sorry
+  intro x hx
+  rcases hx with ⟨a,b⟩
+  constructor
+  . constructor
+    . exact a
+    intro y
+    have hh:= b (Or.inl y)
+    exact hh
+  . intro y
+    exact b (Or.inr y)
+
+
+
+
+
+
 example : s ∩ t = t ∩ s := by
   ext x
   simp only [mem_inter_iff]
@@ -82,19 +109,78 @@ example : s ∩ t = t ∩ s := by
   · rintro x ⟨xs, xt⟩; exact ⟨xt, xs⟩
   · rintro x ⟨xt, xs⟩; exact ⟨xs, xt⟩
 
-example : s ∩ t = t ∩ s :=
-    Subset.antisymm sorry sorry
+#check Subset.antisymm
+example : s ∩ t = t ∩ s := by
+
+
+
+
+
 example : s ∩ (s ∪ t) = s := by
-  sorry
+  ext x
+  constructor
+  . intro y ;
+    have h:= y.1
+    exact h
+  . intro y
+    simp [y]
 
 example : s ∪ s ∩ t = s := by
-  sorry
+  ext x
+  constructor
+  . intro h
+    rcases h with a | b
+    exact a
+    have h0 := b.1
+    exact h0
+  . intro y
+    simp [y]
+
 
 example : s \ t ∪ t = s ∪ t := by
-  sorry
+  ext x
+  constructor
+  . intro h
+    rcases h with a|b
+    . have h1 := a.left
+      exact Or.inl h1
+    . exact Or.inr b
+  . intro g
+    simp [g]
+
 
 example : s \ t ∪ t \ s = (s ∪ t) \ (s ∩ t) := by
-  sorry
+  ext x
+  constructor
+  . intro h
+    rcases h with a|b
+    . have h1 := a.1
+      have h2 := a.2
+      constructor
+      . simp [h1]
+      . simp [h2]
+    . constructor
+      . have h3:= b.1
+        simp [h3]
+      . have h4 := b.2
+        simp [h4]
+  . intro g
+    rcases g with ⟨a,b⟩
+    rcases a with c|d
+    . constructor
+      . constructor
+        . exact c
+        . intro k
+          exact b ⟨c, k⟩
+    right
+    constructor
+    . exact d
+    . intro j
+      exact b ⟨j, d⟩
+
+
+
+
 
 def evens : Set ℕ :=
   { n | Even n }
@@ -114,8 +200,25 @@ example (x : ℕ) (h : x ∈ (∅ : Set ℕ)) : False :=
 example (x : ℕ) : x ∈ (univ : Set ℕ) :=
   trivial
 
+#check Nat.Prime.eq_two_or_odd
+#check Nat.odd_iff
+#check Nat.even_iff
 example : { n | Nat.Prime n } ∩ { n | n > 2 } ⊆ { n | ¬Even n } := by
-  sorry
+  intro x hx
+  rcases hx with ⟨a,b⟩
+  intro y
+  have h0 := Nat.Prime.eq_two_or_odd a
+  rcases h0 with j|k
+  . rw[j] at b
+    simp at b
+  . have h2 := Nat.even_iff.mp y
+    rw [k] at h2
+    linarith
+
+
+
+
+
 
 #print Prime
 
@@ -151,10 +254,20 @@ section
 variable (ssubt : s ⊆ t)
 
 example (h₀ : ∀ x ∈ t, ¬Even x) (h₁ : ∀ x ∈ t, Prime x) : ∀ x ∈ s, ¬Even x ∧ Prime x := by
-  sorry
+  intro x xs
+  have h0 := ssubt xs
+  have h1 := h₀ x h0
+  have h2 := h₁ x h0
+  exact ⟨h1, h2⟩
+
 
 example (h : ∃ x ∈ s, ¬Even x ∧ Prime x) : ∃ x ∈ t, Prime x := by
-  sorry
+  rcases h with ⟨x, Px⟩
+  rcases Px with ⟨g, y⟩
+  rcases y with ⟨p,l⟩
+  have j:= ssubt g
+  use x
+
 
 end
 
@@ -193,7 +306,33 @@ example : (⋂ i, A i ∩ B i) = (⋂ i, A i) ∩ ⋂ i, B i := by
 
 
 example : (s ∪ ⋂ i, A i) = ⋂ i, A i ∪ s := by
-  sorry
+  ext x
+  simp only [mem_union, mem_iInter]
+  constructor
+  . intro hp
+    rcases hp with a | b
+    . intro i
+      right
+      exact a
+    . intro i
+      left
+      apply b
+  . intro hq
+    by_cases xs : x ∈ s
+    . exact Or.inl xs
+    . right
+      intro i
+      have hi := hq i
+      rcases hi with c | d
+      . exact c
+      . exact absurd d xs
+
+
+
+
+
+
+
 
 def primes : Set ℕ :=
   { x | Nat.Prime x }
@@ -213,8 +352,16 @@ example : (⋂ p ∈ primes, { x | ¬p ∣ x }) ⊆ { x | x = 1 } := by
   simp
   apply Nat.exists_prime_and_dvd
 
+#check Nat.exists_infinite_primes
+#check Nat.Prime
 example : (⋃ p ∈ primes, { x | x ≤ p }) = univ := by
-  sorry
+  apply eq_univ_of_forall
+  intro x
+  have h0:= Nat.exists_infinite_primes x
+  rcases h0 with ⟨a, b,c⟩
+  simp
+  use a
+  exact ⟨c, b⟩
 
 end
 
@@ -235,4 +382,3 @@ example : ⋂₀ s = ⋂ t ∈ s, t := by
   rfl
 
 end
-

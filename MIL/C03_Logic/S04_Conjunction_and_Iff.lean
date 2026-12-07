@@ -236,9 +236,71 @@ example : a < b → b < c → a < c := by
   have h₁ :=le_trans hh h.left
   exact g.right h₁
 
-
-
-
-
-
 end
+--------------------------
+-- Extra rcases practice
+-- 1. Basic ∧
+example (P Q : Prop) (h : P ∧ Q) : Q ∧ P := by
+  rcases h with ⟨hp,hq⟩
+  exact ⟨hq, hp⟩
+
+-- 2. Three-way ∧ (use the flattened pattern)
+example (P Q R : Prop) (h : P ∧ Q ∧ R) : R := by
+  rcases h with ⟨hp,hq,hr⟩
+  exact hr
+
+-- 3. ↔ is "and-like" too
+example (P Q : Prop) (h : P ↔ Q) (hq : Q) : P := by
+  rcases h with ⟨hf,hb⟩
+  exact hb hq
+
+-- 4. Basic ∃
+example (h : ∃ x : ℝ, x > 5) : ∃ y : ℝ, y > 4 := by
+  rcases h with ⟨x, Px⟩
+  use x
+  linarith
+
+-- 5. Basic ∨ (expect two goals!)
+example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by
+  rcases h with hp|hq
+  right
+  exact hp
+  left
+  exact hq
+
+
+-- 6. ∃ with an ∧ inside
+example (h : ∃ x : ℝ, 0 < x ∧ x < 1) : ∃ x : ℝ, 0 < x := by
+  rcases h with ⟨x, h0, h1⟩
+  use x
+
+-- 7. Nested: an ∨ inside an ∧ (do it in one rcases)
+example (P Q R : Prop) (h : (P ∨ Q) ∧ R) : (P ∧ R) ∨ (Q ∧ R) := by
+  rcases h with ⟨hpq, hr⟩
+  rcases hpq with hp | hq
+  left
+  . exact ⟨hp, hr⟩
+  right
+  . exact ⟨hq, hr⟩
+
+
+-- 8. Same as 5, but with rintro instead of intro + rcases
+example (P Q : Prop) : P ∨ Q → Q ∨ P := by
+  intro ss
+  rcases ss with hp | hq
+  right
+  . exact hp
+  left
+  . exact hq
+
+-- 9. The rfl pattern
+example (n : ℕ) (h : ∃ m, n = m + 1) : 0 < n := by
+  rcases h with ⟨x, Px⟩
+  linarith
+
+-- 10. Stretch: divisibility (a ∣ b unfolds to ∃ c, b = a * c)
+example (a b c : ℕ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c := by
+  rcases h1 with ⟨xx, Pa⟩
+  rcases h2 with ⟨yy, Pb⟩
+  use xx * yy
+  rw[← mul_assoc, ← Pa, ←Pb]
