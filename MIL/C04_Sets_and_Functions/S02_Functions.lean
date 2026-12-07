@@ -272,7 +272,7 @@ section
 variable {α : Type*}
 open Function
 
---#27
+--#27 --!!!W They didn't exactly leave us a lot to do
 theorem Cantor : ∀ f : α → Set α, ¬Surjective f := by
   intro f surjf
   let S := { i | i ∉ f i }
@@ -281,10 +281,11 @@ theorem Cantor : ∀ f : α → Set α, ¬Surjective f := by
     intro h'
     have : j ∉ f j := by rwa [h] at h'
     contradiction
-  have h₂ : j ∈ S
-  sorry
-  have h₃ : j ∉ S
-  sorry
+  have h₂ : j ∈ S := by
+    unfold S
+    exact h₁
+  have h₃ : j ∉ S := by
+    rw [← h]; exact h₁
   contradiction
 
 -- COMMENTS: TODO: improve this

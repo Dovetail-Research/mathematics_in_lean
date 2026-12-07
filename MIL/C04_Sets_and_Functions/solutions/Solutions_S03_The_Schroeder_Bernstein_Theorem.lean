@@ -22,6 +22,7 @@ def sbSet :=
 def sbFun (x : α) : β :=
   if x ∈ sbSet f g then f x else invFun g x
 
+--#1
 theorem sb_right_inv {x : α} (hx : x ∉ sbSet f g) : g (invFun g x) = x := by
   have : x ∈ g '' univ := by
     contrapose! hx
@@ -34,6 +35,7 @@ theorem sb_right_inv {x : α} (hx : x ∉ sbSet f g) : g (invFun g x) = x := by
     assumption
   exact invFun_eq this
 
+--#2
 theorem sb_injective (hf : Injective f) : Injective (sbFun f g) := by
   set A := sbSet f g with A_def
   set h := sbFun f g with h_def
@@ -62,6 +64,7 @@ theorem sb_injective (hf : Injective f) : Injective (sbFun f g) := by
   rw [ite_eq_right xA.1, ite_eq_right xA.2] at hxeq
   rw [← sb_right_inv f g xA.1, hxeq, sb_right_inv f g xA.2]
 
+--#3
 theorem sb_surjective (hg : Injective g) : Surjective (sbFun f g) := by
   set A := sbSet f g with A_def
   set h := sbFun f g with h_def
@@ -85,4 +88,3 @@ theorem sb_surjective (hg : Injective g) : Surjective (sbFun f g) := by
   apply leftInverse_invFun hg
 
 end
-
