@@ -62,7 +62,13 @@ example : f '' (f ⁻¹' u) ⊆ u := by
 
 --#4
 example (h : Surjective f) : u ⊆ f '' (f ⁻¹' u) := by
-  sorry
+  intro y y_in_u
+  unfold Surjective at h; simp
+  rcases h y with ⟨x, f_x_eq_y⟩
+  use x
+  constructor --2
+  · rw [f_x_eq_y]; exact y_in_u
+  · exact f_x_eq_y
 
 --#5
 example (h : s ⊆ t) : f '' s ⊆ f '' t := by
@@ -162,9 +168,11 @@ example (i : I) (injf : Injective f) : (⋂ i, f '' A i) ⊆ f '' ⋂ i, A i := 
 example : (f ⁻¹' ⋃ i, B i) = ⋃ i, f ⁻¹' B i := by
   sorry
 
---#20
+--#20 --!!!W given solution is cop out
 example : (f ⁻¹' ⋂ i, B i) = ⋂ i, f ⁻¹' B i := by
-  sorry
+  ext x; constructor --2
+  · simp
+  · simp
 
 example : InjOn f s ↔ ∀ x₁ ∈ s, ∀ x₂ ∈ s, f x₁ = f x₂ → x₁ = x₂ :=
   Iff.refl _
@@ -203,8 +211,19 @@ example : InjOn (fun x ↦ x ^ 2) { x : ℝ | x ≥ 0 } := by
   sorry
 
 --#23
+#check sqrt_nonneg --!!!W how does this handle sqrt of negatives?
 example : sqrt '' { x | x ≥ 0 } = { y | y ≥ 0 } := by
-  sorry
+  ext x; simp; constructor --2
+  · intro hx
+    rcases hx with ⟨x₁, zero_leq_x₁, sqrt_x₁_eq_x⟩
+    rw [← sqrt_x₁_eq_x]
+    apply sqrt_nonneg
+  · intro zero_leq_x
+    use x * x
+    constructor --2
+    · apply mul_self_nonneg
+    · rw [sqrt_mul_self_eq_abs]
+      exact abs_of_nonneg zero_leq_x
 
 --#24
 example : (range fun x ↦ x ^ 2) = { y : ℝ | y ≥ 0 } := by
