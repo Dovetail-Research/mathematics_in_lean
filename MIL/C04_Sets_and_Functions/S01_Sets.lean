@@ -159,7 +159,7 @@ def odds : Set ℕ :=
 example : evens ∪ odds = univ := by
   rw [evens, odds]
   ext n
-  -- simp
+  --simp
   simp [-Nat.not_even_iff_odd] --!!!W I don't really get what's happening here
   apply Classical.em
 

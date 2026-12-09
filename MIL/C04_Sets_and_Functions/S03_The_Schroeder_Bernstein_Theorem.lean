@@ -18,6 +18,8 @@ def sbAux : ℕ → Set α --NOT a nested sequence of sets
   | 0 => univ \ g '' univ --!!!W univ has two different meanings in this line
   | n + 1 => g '' (f '' sbAux n)
 
+#check sbAux
+
 def sbSet := --Gains elements with n; labeled A in text
   ⋃ n, sbAux f g n
 
